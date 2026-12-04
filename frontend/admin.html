@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - SafeClick</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="./index.html" class="logo">Safe<span class="brand-accent">Click</span></a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="./url-scanner.html">URL Scanner</a></li>
+        <li><a href="./qr-scanner.html">QR Scanner</a></li>
+        <li><a href="./email-checker.html">Email Checker</a></li>
+        <li><a href="./dashboard.html">Dashboard</a></li>
+        <li><a href="./login.html" class="nav-cta nav-cta-login">Login</a></li>
+        <li><a href="./register.html" class="nav-cta nav-cta-register">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="dashboard-page">
+    <div class="container">
+      <section class="dashboard-header">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p>Monitor platform activity, manage users, and review reported suspicious URLs from a centralized view.</p>
+        </div>
+        <div class="dashboard-actions">
+          <span class="badge badge-unknown">Admin Access Required</span>
+        </div>
+      </section>
+
+      <section class="stat-grid" aria-label="System statistics">
+        <article class="stat-card">
+          <span class="stat-label">Total Users</span>
+          <div class="stat-value">—</div>
+          <p class="stat-meta">Awaiting data</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Total Scans</span>
+          <div class="stat-value">—</div>
+          <p class="stat-meta">Awaiting data</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Flagged URLs</span>
+          <div class="stat-value">—</div>
+          <p class="stat-meta">Awaiting data</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">System Status</span>
+          <div class="stat-value" style="font-size:1.35rem;">Ready</div>
+          <p class="stat-meta">Scaffold configured</p>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card">
+          <div class="panel-title">
+            <h2>System Statistics</h2>
+            <span class="panel-subtitle">Platform overview</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="admin-stats-chart" aria-label="System statistics chart"></canvas>
+          </div>
+          <div id="admin-stats-summary" class="result-details" style="margin-top:1rem;">
+            <p class="muted">Loading statistics...</p>
+          </div>
+        </article>
+
+        <article class="card span-full">
+          <div class="panel-title">
+            <h2>Management Panels</h2>
+            <span class="panel-subtitle">Administrative controls</span>
+          </div>
+          <div id="admin-panels">
+            <div class="admin-panel">
+              <h3>User Management</h3>
+              <p>View, review, and manage registered users and roles.</p>
+            </div>
+            <div class="admin-panel">
+              <h3>Scan Monitoring</h3>
+              <p>Monitor scan activity, outcomes, and system usage trends.</p>
+            </div>
+            <div class="admin-panel">
+              <h3>Suspicious URL Reports</h3>
+              <p>Review reported or high-risk URLs requiring administrator attention.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>&copy; 2026 SafeClick. Smart cybersecurity for everyday browsing.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/dashboard.js"></script>
+  <script src="./js/script.js"></script>
+</body>
+</html>

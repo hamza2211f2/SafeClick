@@ -1,0 +1,10 @@
+const express = require('express');
+const { createWatchlistItem, listWatchlist, updateWatchlistItem, deleteWatchlistItem } = require('../../controllers/watchlistController');
+const { protect } = require('../../middleware/authMiddleware');
+const router = express.Router();
+router.use(protect);
+router.post('/', createWatchlistItem);
+router.get('/', listWatchlist);
+router.patch('/:id', updateWatchlistItem);
+router.delete('/:id', deleteWatchlistItem);
+module.exports = router;

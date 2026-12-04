@@ -1,0 +1,12 @@
+const express = require('express');
+const { getAdminStats, getUsers, updateUser, deleteUser, getAuditLogs, getAdminScans } = require('../../controllers/adminController');
+const { protect, authorizeRoles } = require('../../middleware/authMiddleware');
+const router = express.Router();
+router.use(protect);
+router.get('/stats', authorizeRoles('super_admin'), getAdminStats);
+router.get('/users', authorizeRoles('super_admin'), getUsers);
+router.patch('/users/:id', authorizeRoles('super_admin'), updateUser);
+router.delete('/users/:id', authorizeRoles('super_admin'), deleteUser);
+router.get('/audit-logs', authorizeRoles('super_admin'), getAuditLogs);
+router.get('/scans', authorizeRoles('super_admin', 'analyst'), getAdminScans);
+module.exports = router;

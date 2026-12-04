@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - SafeClick</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="./index.html" class="logo">Safe<span class="brand-accent">Click</span></a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="./url-scanner.html">URL Scanner</a></li>
+        <li><a href="./qr-scanner.html">QR Scanner</a></li>
+        <li><a href="./email-checker.html">Email Checker</a></li>
+        <li><a href="./dashboard.html">Dashboard</a></li>
+        <li><a href="./login.html" class="nav-cta nav-cta-login">Login</a></li>
+        <li><a href="./register.html" class="nav-cta nav-cta-register">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="profile-page">
+    <div class="container">
+      <section class="dashboard-header">
+        <div>
+          <h1>Account Profile</h1>
+          <p>Manage your personal information and keep your SafeClick account secure.</p>
+        </div>
+        <div class="dashboard-actions">
+          <a href="./dashboard.html" class="btn btn-ghost">Back to Dashboard</a>
+        </div>
+      </section>
+
+      <div class="profile-grid">
+        <section class="card profile-card span-full" aria-label="User details">
+          <div class="panel-title">
+            <h2>User Details</h2>
+            <span class="panel-subtitle">Your account information</span>
+          </div>
+          <div class="profile-details">
+            <div class="profile-detail-row">
+              <span class="profile-detail-label">Full Name</span>
+              <span class="profile-detail-value" id="profile-display-name">—</span>
+            </div>
+            <div class="profile-detail-row">
+              <span class="profile-detail-label">Email</span>
+              <span class="profile-detail-value" id="profile-display-email">—</span>
+            </div>
+            <div class="profile-detail-row">
+              <span class="profile-detail-label">Role</span>
+              <span class="profile-detail-value" id="profile-display-role"><span class="badge badge-unknown">—</span></span>
+            </div>
+            <div class="profile-detail-row">
+              <span class="profile-detail-label">Account Created</span>
+              <span class="profile-detail-value" id="profile-display-created">—</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card profile-card" aria-label="Update profile information">
+          <div class="panel-title">
+            <h2>Update Profile Info</h2>
+            <span class="panel-subtitle">Change your display name</span>
+          </div>
+          <form id="profile-update-form" class="profile-form" novalidate>
+            <div class="form-group">
+              <label for="profile-name">Full Name</label>
+              <input id="profile-name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <div id="profile-update-message" class="auth-message" role="status" aria-live="polite" style="display:none;"></div>
+          </form>
+        </section>
+
+        <section class="card profile-card" aria-label="Change password">
+          <div class="panel-title">
+            <h2>Change Password</h2>
+            <span class="panel-subtitle">Update your account password</span>
+          </div>
+          <form id="password-update-form" class="profile-form" novalidate>
+            <div class="form-group">
+              <label for="current-password">Current Password</label>
+              <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" placeholder="Enter current password" required>
+            </div>
+            <div class="form-group">
+              <label for="new-password">New Password</label>
+              <input id="new-password" name="newPassword" type="password" autocomplete="new-password" placeholder="Enter new password" required>
+              <p class="form-hint">Use at least 8 characters with uppercase, lowercase, number, and special character.</p>
+            </div>
+            <div class="form-group">
+              <label for="confirm-new-password">Confirm New Password</label>
+              <input id="confirm-new-password" name="confirmNewPassword" type="password" autocomplete="new-password" placeholder="Confirm new password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Update Password</button>
+            <div id="password-update-message" class="auth-message" role="status" aria-live="polite" style="display:none;"></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>&copy; 2026 SafeClick. Smart cybersecurity for everyday browsing.</p>
+    </div>
+  </footer>
+
+  <script src="./js/auth.js"></script>
+  <script src="./js/profile.js"></script>
+  <script src="./js/script.js"></script>
+</body>
+</html>

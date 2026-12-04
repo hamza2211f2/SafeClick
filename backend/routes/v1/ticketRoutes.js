@@ -1,0 +1,10 @@
+const express = require('express');
+const { createTicket, listTickets, getTicket, updateTicket } = require('../../controllers/ticketController');
+const { protect } = require('../../middleware/authMiddleware');
+const router = express.Router();
+router.use(protect);
+router.post('/', createTicket);
+router.get('/', listTickets);
+router.get('/:id', getTicket);
+router.patch('/:id', updateTicket);
+module.exports = router;

@@ -1,0 +1,10 @@
+const express = require('express');
+const { listIndicators, createIndicator, updateIndicator, deleteIndicator } = require('../../controllers/indicatorController');
+const { protect, authorizeRoles } = require('../../middleware/authMiddleware');
+const router = express.Router();
+router.use(protect);
+router.get('/', authorizeRoles('analyst', 'super_admin'), listIndicators);
+router.post('/', authorizeRoles('analyst', 'super_admin'), createIndicator);
+router.patch('/:id', authorizeRoles('analyst', 'super_admin'), updateIndicator);
+router.delete('/:id', authorizeRoles('super_admin'), deleteIndicator);
+module.exports = router;

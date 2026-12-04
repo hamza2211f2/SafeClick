@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan History - SafeClick</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="./index.html" class="logo">Safe<span class="brand-accent">Click</span></a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="./url-scanner.html">URL Scanner</a></li>
+        <li><a href="./qr-scanner.html">QR Scanner</a></li>
+        <li><a href="./email-checker.html">Email Checker</a></li>
+        <li><a href="./dashboard.html">Dashboard</a></li>
+        <li><a href="./login.html" class="nav-cta nav-cta-login">Login</a></li>
+        <li><a href="./register.html" class="nav-cta nav-cta-register">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="dashboard-page">
+    <div class="container">
+      <section class="dashboard-header">
+        <div>
+          <h1>Scan History</h1>
+          <p>Review your previous security scans, inspect outcomes, and manage saved results.</p>
+        </div>
+        <div class="dashboard-actions">
+          <a href="./dashboard.html" class="btn btn-ghost">Back to Dashboard</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-title">
+          <h2>Previous Scans</h2>
+          <span class="panel-subtitle">Authenticated users only</span>
+        </div>
+        <div class="scanner-form" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+          <div class="form-group">
+            <label for="history-type-filter">Scan Type</label>
+            <select id="history-type-filter">
+              <option value="all">All types</option>
+              <option value="url">URL</option>
+              <option value="qr">QR</option>
+              <option value="email">Email</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="history-risk-filter">Risk Level</label>
+            <select id="history-risk-filter">
+              <option value="all">All risks</option>
+              <option value="safe">Safe</option>
+              <option value="suspicious">Suspicious</option>
+              <option value="malicious">Malicious</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content:end;">
+            <label>&nbsp;</label>
+            <button id="history-refresh-btn" type="button" class="btn btn-ghost">Refresh</button>
+          </div>
+        </div>
+        <div id="history-list">
+          <div class="empty-state">
+            <strong>No history available</strong>
+            Sign in and run scans to build your history. Results will appear here.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>&copy; 2026 SafeClick. Smart cybersecurity for everyday browsing.</p>
+    </div>
+  </footer>
+
+  <script src="./js/auth.js"></script>
+  <script src="./js/dashboard.js"></script>
+  <script src="./js/script.js"></script>
+</body>
+</html>

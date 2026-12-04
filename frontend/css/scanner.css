@@ -1,0 +1,222 @@
+/* =========================================
+   SafeClick Scanner Styles
+   URL / QR / Email scanner pages
+   ========================================= */
+
+.scanner-page {
+  padding: 3rem 0 4rem;
+}
+
+.scanner-shell {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.scanner-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanner-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(69, 176, 255, 0.5), transparent);
+}
+
+.scanner-header {
+  margin-bottom: 1.75rem;
+}
+
+.scanner-header .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-blue);
+  background: rgba(69, 176, 255, 0.1);
+  border: 1px solid rgba(69, 176, 255, 0.18);
+}
+
+.scanner-header h1 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.65rem;
+}
+
+.scanner-header p {
+  color: var(--text-secondary);
+  max-width: 65ch;
+}
+
+.scanner-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.scanner-form .form-row {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.scanner-form .btn {
+  justify-self: flex-start;
+  min-width: 180px;
+}
+
+.scan-result {
+  margin-top: 1.75rem;
+  padding: 1.25rem;
+  border-radius: 14px;
+  border: 1px dashed rgba(120, 160, 220, 0.22);
+  background: rgba(7, 13, 24, 0.35);
+  min-height: 88px;
+}
+
+.scan-result:empty::before {
+  content: "Scan results will appear here.";
+  color: var(--text-muted);
+  font-size: 0.93rem;
+}
+
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.result-header h2,
+.result-header h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.result-item {
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(120, 160, 220, 0.1);
+}
+
+.result-item .label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.result-item .value {
+  color: var(--text-primary);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.result-details {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(120, 160, 220, 0.1);
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+}
+
+.result-details ul {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.result-details li {
+  padding-left: 1rem;
+  position: relative;
+}
+
+.result-details li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+}
+
+/* File input helper */
+.file-input-wrap {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.file-input-wrap input[type="file"] {
+  border-style: dashed;
+  background: rgba(69, 176, 255, 0.03);
+}
+
+.file-input-wrap input[type="file"]:hover {
+  border-color: rgba(69, 176, 255, 0.35);
+  background: rgba(69, 176, 255, 0.05);
+}
+
+/* Scanner info cards */
+.scanner-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.meta-card {
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(120, 160, 220, 0.1);
+}
+
+.meta-card strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+}
+
+.meta-card span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+  .scanner-form .btn {
+    width: 100%;
+  }
+
+  .result-grid,
+  .scanner-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .scan-result {
+    padding: 1rem;
+  }
+}

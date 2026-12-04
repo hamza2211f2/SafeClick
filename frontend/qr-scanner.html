@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Scanner - SafeClick</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/scanner.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="./index.html" class="logo">Safe<span class="brand-accent">Click</span></a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="./url-scanner.html">URL Scanner</a></li>
+        <li><a href="./qr-scanner.html" class="active">QR Scanner</a></li>
+        <li><a href="./email-checker.html">Email Checker</a></li>
+        <li><a href="./dashboard.html">Dashboard</a></li>
+        <li><a href="./login.html" class="nav-cta nav-cta-login">Login</a></li>
+        <li><a href="./register.html" class="nav-cta nav-cta-register">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="scanner-page">
+    <div class="container scanner-shell">
+      <section class="card scanner-card">
+        <div class="scanner-header">
+          <p class="eyebrow">QR Inspection</p>
+          <h1>QR Code Scanner</h1>
+          <p>Upload a QR code image to extract its embedded URL and analyze the destination before opening it.</p>
+        </div>
+
+        <form id="qr-scan-form" class="scanner-form" enctype="multipart/form-data" novalidate>
+          <div class="form-group file-input-wrap">
+            <label for="qr-image">QR code image</label>
+            <input id="qr-image" name="qrImage" type="file" accept="image/*" required>
+            <p class="form-hint">Supported: common image formats. The extracted URL is analyzed through the URL security pipeline.</p>
+          </div>
+          <button type="submit" class="btn btn-primary">Scan QR Code</button>
+        </form>
+
+        <div id="qr-scan-result" class="scan-result" aria-live="polite"></div>
+
+        <div class="scanner-meta" aria-label="Scanner capabilities">
+          <div class="meta-card">
+            <strong>Image Decode</strong>
+            <span>Extracts embedded QR content</span>
+          </div>
+          <div class="meta-card">
+            <strong>URL Handoff</strong>
+            <span>Sends extracted links for analysis</span>
+          </div>
+          <div class="meta-card">
+            <strong>Clear Verdicts</strong>
+            <span>Safe, Suspicious, Malicious, or Unknown</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>&copy; 2026 SafeClick. Smart cybersecurity for everyday browsing.</p>
+    </div>
+  </footer>
+
+  <script src="./js/auth.js"></script>
+  <script src="./js/script.js"></script>
+  <script src="./js/qrScanner.js"></script>
+</body>
+</html>

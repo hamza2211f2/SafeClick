@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SafeClick</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="./index.html" class="logo">Safe<span class="brand-accent">Click</span></a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="./url-scanner.html">URL Scanner</a></li>
+        <li><a href="./qr-scanner.html">QR Scanner</a></li>
+        <li><a href="./email-checker.html">Email Checker</a></li>
+        <li><a href="./dashboard.html" class="active">Dashboard</a></li>
+        <li><a href="./login.html" class="nav-cta nav-cta-login">Login</a></li>
+        <li><a href="./register.html" class="nav-cta nav-cta-register">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="dashboard-page">
+    <div class="container">
+      <section class="dashboard-header">
+        <div>
+          <h1>User Dashboard</h1>
+          <p>Track your recent security activity, review scan outcomes, and stay on top of potential threats.</p>
+        </div>
+        <div class="dashboard-actions">
+          <a href="./url-scanner.html" class="btn btn-primary">New Scan</a>
+          <a href="./history.html" class="btn btn-ghost">View History</a>
+        </div>
+      </section>
+
+      <section class="card welcome-card" id="dashboard-welcome" aria-label="User welcome" style="display:none;">
+        <div>
+          <h2 id="welcome-name">Welcome back</h2>
+          <p id="welcome-email"></p>
+        </div>
+        <div class="welcome-meta">
+          <span id="welcome-role" class="role-badge badge-unknown">User</span>
+          <a href="./profile.html" class="btn btn-ghost">Manage Profile</a>
+        </div>
+      </section>
+
+      <section class="stat-grid" aria-label="Account statistics">
+        <article class="stat-card">
+          <span class="stat-label">Total Scans</span>
+          <div class="stat-value">—</div>
+          <p class="stat-meta">Awaiting data</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Safe Results</span>
+          <div class="stat-value">—</div>
+          <p class="stat-meta">Awaiting data</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Threats Flagged</span>
+          <div class="stat-value">—</div>
+          <p class="stat-meta">Awaiting data</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Unknown</span>
+          <div class="stat-value">—</div>
+          <p class="stat-meta">Insufficient evidence</p>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card">
+          <div class="panel-title">
+            <h2>Scan Activity</h2>
+            <span class="panel-subtitle">Recent overview</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="scan-activity-chart" aria-label="Scan activity chart"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="panel-title">
+            <h2>Recent Scans</h2>
+            <span class="panel-subtitle">Latest results</span>
+          </div>
+          <div id="recent-scans">
+            <div class="empty-state">
+              <strong>No scans yet</strong>
+              Run a URL, QR, or email check to see your recent activity here.
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>&copy; 2026 SafeClick. Smart cybersecurity for everyday browsing.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/dashboard.js"></script>
+  <script src="./js/script.js"></script>
+</body>
+</html>

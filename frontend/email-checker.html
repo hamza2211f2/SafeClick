@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Breach Checker - SafeClick</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/scanner.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="./index.html" class="logo">Safe<span class="brand-accent">Click</span></a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="primary-nav">
+        <li><a href="./url-scanner.html">URL Scanner</a></li>
+        <li><a href="./qr-scanner.html">QR Scanner</a></li>
+        <li><a href="./email-checker.html" class="active">Email Checker</a></li>
+        <li><a href="./dashboard.html">Dashboard</a></li>
+        <li><a href="./login.html" class="nav-cta nav-cta-login">Login</a></li>
+        <li><a href="./register.html" class="nav-cta nav-cta-register">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="scanner-page">
+    <div class="container scanner-shell">
+      <section class="card scanner-card">
+        <div class="scanner-header">
+          <p class="eyebrow">Breach Intelligence</p>
+          <h1>Email Breach Checker</h1>
+          <p>Check whether an email address appears in known data breaches. SafeClick never asks for or stores email passwords.</p>
+        </div>
+
+        <form id="email-check-form" class="scanner-form" novalidate>
+          <div class="form-group">
+            <label for="email-input">Email address</label>
+            <input id="email-input" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+            <p class="form-hint">We only check breach exposure for the email address you provide. Never enter your email password.</p>
+          </div>
+          <div class="form-group">
+            <label for="email-provider">Breach Provider</label>
+            <select id="email-provider" name="provider">
+              <option value="auto" selected>Auto (HIBP if configured, else XposedOrNot)</option>
+              <option value="xposedornot">XposedOrNot (Free)</option>
+              <option value="hibp">Have I Been Pwned (Requires API key)</option>
+            </select>
+            <p class="form-hint">Choose which breach intelligence source to use for this check.</p>
+          </div>
+          <button type="submit" class="btn btn-primary">Check Breaches</button>
+        </form>
+
+        <div id="email-check-result" class="scan-result" aria-live="polite"></div>
+
+        <div class="scanner-meta" aria-label="Checker capabilities">
+          <div class="meta-card">
+            <strong>Known Breaches</strong>
+            <span>Checks against breach intelligence sources</span>
+          </div>
+          <div class="meta-card">
+            <strong>Privacy First</strong>
+            <span>No email passwords requested or stored</span>
+          </div>
+          <div class="meta-card">
+            <strong>Actionable Advice</strong>
+            <span>Security recommendations after checks</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>&copy; 2026 SafeClick. Smart cybersecurity for everyday browsing.</p>
+    </div>
+  </footer>
+
+  <script src="./js/auth.js"></script>
+  <script src="./js/script.js"></script>
+  <script src="./js/emailChecker.js"></script>
+</body>
+</html>
