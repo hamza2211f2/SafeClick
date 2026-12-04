@@ -1,27 +1,39 @@
 const mongoose = require('mongoose');
 
 let memoryServer = null;
+let cachedPromise = null;
 
 const connectDB = async () => {
-  let mongoUri = process.env.MONGO_URI;
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (cachedPromise) return cachedPromise;
 
-  if (process.env.NODE_ENV === 'test') {
-    const { MongoMemoryServer } = require('mongodb-memory-server');
-    memoryServer = await MongoMemoryServer.create();
-    mongoUri = memoryServer.getUri();
-  }
+  cachedPromise = (async () => {
+    let mongoUri = process.env.MONGO_URI;
 
-  if (!mongoUri) {
-    throw new Error('MONGO_URI is not defined. Set it in your environment before starting the server.');
-  }
+    if (process.env.NODE_ENV === 'test') {
+      const { MongoMemoryServer } = require('mongodb-memory-server');
+      memoryServer = await MongoMemoryServer.create();
+      mongoUri = memoryServer.getUri();
+    }
 
-  mongoose.set('strictQuery', true);
-  await mongoose.connect(mongoUri);
-  console.log('MongoDB connected');
-  return mongoose.connection;
+    if (!mongoUri) {
+      throw new Error('MONGO_URI is not defined. Set it in your environment before starting the server.');
+    }
+
+    mongoose.set('strictQuery', true);
+    await mongoose.connect(mongoUri);
+    console.log('MongoDB connected');
+    return mongoose.connection;
+  })().catch((err) => {
+    cachedPromise = null;
+    throw err;
+  });
+
+  return cachedPromise;
 };
 
 const disconnectDB = async () => {
+  cachedPromise = null;
   await mongoose.connection.close();
   if (memoryServer) {
     await memoryServer.stop();
