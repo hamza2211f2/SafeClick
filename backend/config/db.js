@@ -9,20 +9,60 @@ const connectDB = async () => {
 
   cachedPromise = (async () => {
     let mongoUri = process.env.MONGO_URI;
+    const isProduction = process.env.NODE_ENV === 'production';
+    const isTest = process.env.NODE_ENV === 'test';
 
-    if (process.env.NODE_ENV === 'test') {
+    if (isTest) {
       const { MongoMemoryServer } = require('mongodb-memory-server');
       memoryServer = await MongoMemoryServer.create();
       mongoUri = memoryServer.getUri();
     }
 
-    if (!mongoUri) {
+    if (!mongoUri && isProduction) {
       throw new Error('MONGO_URI is not defined. Set it in your environment before starting the server.');
     }
 
     mongoose.set('strictQuery', true);
-    await mongoose.connect(mongoUri);
-    console.log('MongoDB connected');
+
+    if (isProduction) {
+      await mongoose.connect(mongoUri);
+      console.log('MongoDB connected');
+      return mongoose.connection;
+    }
+
+    // Non-production: try configured MONGO_URI first with short timeout, then fall back to in-memory MongoDB.
+    if (mongoUri) {
+      try {
+        await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 2000 });
+        console.log('MongoDB connected');
+        return mongoose.connection;
+      } catch (err) {
+        console.warn(`Local MongoDB unavailable (${err.message}). Falling back to in-memory MongoDB.`);
+        try { await mongoose.disconnect(); } catch {}
+      }
+    } else {
+      console.warn('MONGO_URI not set. Starting in-memory MongoDB for local development.');
+    }
+
+    const { MongoMemoryServer } = require('mongodb-memory-server');
+    memoryServer = await MongoMemoryServer.create();
+    const memUri = memoryServer.getUri();
+    await mongoose.connect(memUri);
+    console.log('MongoDB connected (in-memory fallback)');
+
+    // Seed demo data if empty so demo accounts are ready immediately.
+    try {
+      const User = require('../models/User');
+      const userCount = await User.countDocuments();
+      if (userCount === 0) {
+        const { seedDemoData } = require('../scripts/seed');
+        await seedDemoData({ reset: true });
+        console.log('In-memory demo data seeded');
+      }
+    } catch (seedErr) {
+      console.warn(`In-memory seed skipped/failed: ${seedErr.message}`);
+    }
+
     return mongoose.connection;
   })().catch((err) => {
     cachedPromise = null;

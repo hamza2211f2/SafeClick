@@ -12,19 +12,18 @@ const WatchlistMonitor = require('../models/WatchlistMonitor');
 const Notification = require('../models/Notification');
 const AuditLog = require('../models/AuditLog');
 
-async function seed() {
-  const mongoUri = process.env.MONGO_URI;
-  if (!mongoUri) throw new Error('MONGO_URI is not defined');
-  await mongoose.connect(mongoUri);
-  console.log('Connected to MongoDB');
+async function seedDemoData({ reset = true } = {}) {
+  if (reset) {
+    // Idempotent reset for demo consistency
+    await Promise.all([
+      User.deleteMany({}), RefreshToken.deleteMany({}), ScanRecord.deleteMany({}),
+      ThreatIndicator.deleteMany({}), IncidentTicket.deleteMany({}), WatchlistMonitor.deleteMany({}),
+      Notification.deleteMany({}), AuditLog.deleteMany({}),
+    ]);
+    console.log('Cleared collections');
+  }
 
-  // Idempotent reset for demo consistency
-  await Promise.all([
-    User.deleteMany({}), RefreshToken.deleteMany({}), ScanRecord.deleteMany({}),
-    ThreatIndicator.deleteMany({}), IncidentTicket.deleteMany({}), WatchlistMonitor.deleteMany({}),
-    Notification.deleteMany({}), AuditLog.deleteMany({}),
-  ]);
-  console.log('Cleared collections');
+  // (collections cleared above when reset=true)
 
   const [adminHash, analystHash, userHash] = await Promise.all([
     User.hashPassword('Admin@1234'),
@@ -84,10 +83,22 @@ async function seed() {
   console.log('  Super Admin: admin@safeclick.io / Admin@1234');
   console.log('  Analyst:     analyst@safeclick.io / Analyst@1234');
   console.log('  User:        user@safeclick.io / User@1234');
+}
+
+async function run() {
+  const mongoUri = process.env.MONGO_URI;
+  if (!mongoUri) throw new Error('MONGO_URI is not defined');
+  await mongoose.connect(mongoUri);
+  console.log('Connected to MongoDB');
+  await seedDemoData({ reset: true });
   await mongoose.disconnect();
 }
 
-seed().catch((err) => {
-  console.error('Seed failed:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  run().catch((err) => {
+    console.error('Seed failed:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = { seedDemoData };
