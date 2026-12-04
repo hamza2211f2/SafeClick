@@ -22,13 +22,29 @@ app.set('trust proxy', 1);
 const server = http.createServer(app);
 const PORT = process.env.PORT || 5000;
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,http://localhost:5000')
-  .split(',').map((s) => s.trim()).filter(Boolean);
+const allowedOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  const localOrigins = ['http://localhost:5173', 'http://localhost:5000', 'http://127.0.0.1:5173'];
+  if (localOrigins.includes(origin)) return true;
+  if (allowedOrigins.includes(origin)) return true;
+  try {
+    const { hostname } = new URL(origin);
+    if (hostname.endsWith('.vercel.app')) return true;
+  } catch {
+    return false;
+  }
+  return false;
+};
 
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 app.use(cors({
   origin: (origin, cb) => {
-    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') return cb(null, true);
+    if (isAllowedOrigin(origin)) return cb(null, true);
     return cb(new Error('Not allowed by CORS'));
   },
   credentials: true,
@@ -84,7 +100,13 @@ app.use(errorHandler);
 const initRealtime = async () => {
   const { Server } = require('socket.io');
   const io = new Server(server, {
-    cors: { origin: allowedOrigins.length ? allowedOrigins : true, credentials: true },
+    cors: {
+      origin: (origin, cb) => {
+        if (isAllowedOrigin(origin)) return cb(null, true);
+        return cb(new Error('Not allowed by CORS'));
+      },
+      credentials: true,
+    },
   });
   io.on('connection', (socket) => {
     const { userId, role } = socket.handshake.auth || {};
