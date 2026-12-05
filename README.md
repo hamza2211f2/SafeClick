@@ -149,8 +149,8 @@ erDiagram
 
 ## Live Production URL
 
-- Production (Vercel): `https://<your-vercel-deployment>.vercel.app` *(replace with the final deployed Vercel URL)*
-- Health check: `https://<your-vercel-deployment>.vercel.app/api/health`
+- Production (Vercel): `https://safeclick-eta.vercel.app` *(replace with the final deployed Vercel URL)*
+- Health check: `https://safeclick-eta.vercel.app/api/health`
 
 ## Local Setup
 
