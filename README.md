@@ -4,8 +4,8 @@ SafeClick is a production-grade cybersecurity platform for scanning URLs, decodi
 
 ## Highlights
 
-- **Core security engines preserved**: URL lexical and live HTTP/SSL analysis, SSRF protection, QR decoding, and HIBP/XposedOrNot breach checking.
-- **7+ interrelated MongoDB collections**: Users, refresh tokens, scans, threat indicators, incident tickets, watchlist monitors, notifications, and audit logs.
+- **Core security engines preserved**: URL lexical and live HTTP/SSL analysis, SSRF protection, QR decoding, and 3-tier email breach checking (HIBP -> XposedOrNot -> LeakCheck, with offline demo fallback when providers are unreachable).
+- **8 interrelated MongoDB collections**: `User`, `RefreshToken`, `ScanRecord`, `ThreatIndicator`, `IncidentTicket`, `WatchlistMonitor`, `Notification`, `AuditLog` (plus legacy `Scan` model retained for backward compatibility).
 - **3-tier RBAC**: `super_admin`, `analyst`, and `user` roles enforced on backend and frontend routes.
 - **Real-time workflows**: Socket.io notifications for watchlist alerts and ticket updates.
 - **Background worker**: Scheduled watchlist rescans with persisted notifications.
@@ -123,7 +123,7 @@ erDiagram
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| GET | `/api/health`, `/api/v1/health` | Public | Service health, uptime, DB status, version |
+| GET | `/api/health`, `/api/v1/health` | Public | Health status (status, environment, uptime, timestamp, DB state) |
 | POST | `/api/v1/auth/register` | Public | Register new user |
 | POST | `/api/v1/auth/login` | Public | Login, returns access token + refresh cookie |
 | POST | `/api/v1/auth/refresh` | Cookie | Refresh token rotation |
@@ -131,7 +131,7 @@ erDiagram
 | GET | `/api/v1/auth/me` | Auth | Current user profile |
 | POST | `/api/v1/scans/url` | Optional/Auth | Scan URL (SSRF-safe, threat indicators) |
 | POST | `/api/v1/scans/qr` | Optional/Auth | Decode QR image and analyze URL payload |
-| POST | `/api/v1/scans/email` | Optional/Auth | Email breach check (HIBP/XposedOrNot) |
+| POST | `/api/v1/scans/email` | Optional/Auth | Email breach check (HIBP/XposedOrNot/LeakCheck + offline demo fallback) |
 | POST | `/api/v1/scans/bulk` | Optional/Auth | Bulk URL scan (JSON/CSV) |
 | GET | `/api/v1/scans` | Auth | Paginated/filtered scan history |
 | GET | `/api/v1/scans/:id` | Auth | Scan details |
@@ -147,36 +147,49 @@ erDiagram
 | GET/PATCH/DELETE | `/api/v1/admin/users` | Super Admin | User management |
 | GET | `/api/v1/admin/audit-logs` | Super Admin | Audit log visibility |
 
-## Setup
+## Live Production URL
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   npm --prefix client install
-   ```
+- Production (Vercel): `https://<your-vercel-deployment>.vercel.app` *(replace with the final deployed Vercel URL)*
+- Health check: `https://<your-vercel-deployment>.vercel.app/api/health`
 
-2. **Configure environment**
-   ```bash
-   cp .env.example .env
-   ```
-   Set at minimum: `MONGO_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`.
+## Local Setup
 
-3. **Seed demo data**
-   ```bash
-   npm run seed
-   ```
+### Option A — Docker MongoDB + demo seed (recommended for presentation)
 
-4. **Run development**
-   ```bash
-   npm run dev
-   npm --prefix client run dev
-   ```
+```bash
+npm install
+npm --prefix client install
+cp .env.example .env
+docker start safeclick-db   # or: docker run -d --name safeclick-db -p 27017:27017 mongo:7
+npm run demo
+```
 
-5. **Production build**
-   ```bash
-   npm run build
-   npm start
-   ```
+App runs at: `http://localhost:5000`
+
+### Option B — Zero-Docker local fallback (no local mongod required)
+
+```bash
+npm install
+npm --prefix client install
+cp .env.example .env
+npm start
+```
+
+In non-production mode, if `MONGO_URI` is unavailable, SafeClick automatically falls back to an in-memory MongoDB (`mongodb-memory-server`) and seeds demo accounts/data when empty.
+
+### Option C — Development mode
+
+```bash
+npm run dev                # backend
+npm --prefix client run dev # frontend (Vite)
+```
+
+### Production build (local)
+
+```bash
+npm run build
+npm start
+```
 
 ## Demo Credentials
 
@@ -186,16 +199,26 @@ erDiagram
 | Security Analyst | `analyst@safeclick.io` | `Analyst@1234` |
 | Standard User | `user@safeclick.io` | `User@1234` |
 
-## Testing
+## Automated Testing
 
 ```bash
 npm test
 ```
 
-The test suite uses Jest, Supertest, and MongoDB Memory Server and covers health checks, auth, refresh rotation, RBAC, URL scan safety, breach checking, pagination/filtering, ticket workflow, and watchlist CRUD.
+- Test stack: **Jest + Supertest + mongodb-memory-server**.
+- Coverage includes: `/api/health`, auth (register/login/refresh/profile), RBAC (`401/403`), URL scanner + SSRF blocking, QR scan endpoint validation/flow, email breach check (including offline demo fallback), ticket escalation/lifecycle, watchlist CRUD, scan pagination/filtering, and admin audit logs.
+- Expected result: **all tests pass (20+).**
+
+## Deployment Notes (Vercel)
+
+- `vercel.json` routes `/api/*` to the Express serverless entry (`api/index.js`) and serves the Vite client (`client/dist`).
+- Server exports the Express app for serverless use while keeping local `npm start` behavior.
+- MongoDB connection is cached for serverless cold starts.
+- Set environment variables in Vercel: `MONGO_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `NODE_ENV=production`, and optional provider keys.
 
 ## Security Notes
 
-- Helmet, CORS, rate limiting, input sanitization, and SSRF protections are enforced.
+- Helmet, CORS allowlist (local + Vercel domains), rate limiting, input sanitization, and SSRF protections are enforced.
 - Access tokens are short-lived JWTs; refresh tokens are rotated and stored as HTTP-only cookies.
 - Audit logs capture security-relevant administrative and user actions.
+- No secrets are committed; use `.env` locally and Vercel environment variables in production.

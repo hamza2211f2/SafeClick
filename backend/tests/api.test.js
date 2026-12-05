@@ -142,6 +142,8 @@ describe('Health', () => {
     expect(res.body).toHaveProperty('uptime');
     expect(res.body).toHaveProperty('db');
     expect(res.body).toHaveProperty('version');
+    expect(res.body).toHaveProperty('environment');
+    expect(res.body).toHaveProperty('timestamp');
   });
 
   test('GET /api/v1/health returns health payload', async () => {
@@ -337,5 +339,105 @@ describe('Additional coverage', () => {
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('data');
     expect(res.body).toHaveProperty('pagination');
+  });
+});
+
+describe('Rubric coverage', () => {
+  test('GET /api/health is public and includes environment and db state', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(typeof res.body.uptime).toBe('number');
+    expect(typeof res.body.timestamp).toBe('string');
+    expect(res.body.environment).toBe('test');
+    expect(['disconnected', 'connected', 'connecting', 'disconnecting', 'unknown']).toContain(res.body.db);
+  });
+
+  test('profile endpoint returns authenticated user and can update name', async () => {
+    const me = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${userToken}`);
+    expect(me.status).toBe(200);
+    expect(me.body.user.email).toBe('user@safeclick.io');
+
+    const upd = await request(app)
+      .put('/api/v1/auth/profile')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ name: 'SafeClick User Updated' });
+    expect(upd.status).toBe(200);
+    expect(upd.body.user.name).toBe('SafeClick User Updated');
+  });
+
+  test('RBAC blocks unauthenticated access to admin route with 401', async () => {
+    const res = await request(app).get('/api/v1/admin/users');
+    expect(res.status).toBe(401);
+  });
+
+  test('analyst can access indicators but regular user cannot', async () => {
+    const analystRes = await request(app).get('/api/v1/indicators').set('Authorization', `Bearer ${analystToken}`);
+    expect(analystRes.status).toBe(200);
+    const userRes = await request(app).get('/api/v1/indicators').set('Authorization', `Bearer ${userToken}`);
+    expect(userRes.status).toBe(403);
+  });
+
+  test('QR scan endpoint requires an uploaded image file', async () => {
+    const res = await request(app)
+      .post('/api/v1/scans/qr')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/qr code image file is required/i);
+  });
+
+  test('QR scan rejects unsupported image mime type', async () => {
+    const res = await request(app)
+      .post('/api/v1/scans/qr')
+      .set('Authorization', `Bearer ${userToken}`)
+      .attach('qrImage', Buffer.from('not-an-image'), { filename: 'bad.txt', contentType: 'text/plain' });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/invalid image type/i);
+  });
+
+  test('email breach checker falls back to OfflineDemoIntel when providers are unreachable', async () => {
+    const axios = require('axios');
+    const prevImpl = axios.get.getMockImplementation();
+    axios.get.mockImplementation(async () => { const err = new Error('getaddrinfo ENOTFOUND haveibeenpwned.com'); err.code = 'ENOTFOUND'; throw err; });
+    const prevKey = process.env.HIBP_API_KEY;
+    process.env.HIBP_API_KEY = 'test-key';
+    try {
+      const res = await request(app)
+        .post('/api/v1/scans/email')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ email: 'breach-test@example.com' });
+      expect(res.status).toBe(200);
+      expect(res.body.scan.source).toBe('OfflineDemoIntel');
+      expect(res.body.scan.breached).toBe(true);
+      expect(res.body.scan.breachCount).toBe(2);
+      expect(res.body.verdict).toBe('breached');
+    } finally {
+      process.env.HIBP_API_KEY = prevKey;
+      if (prevImpl) axios.get.mockImplementation(prevImpl);
+    }
+  });
+
+  test('incident ticket lifecycle supports escalation, investigation, and resolution', async () => {
+    const scan = await ScanRecord.create({ user: userId, type: 'email', target: 'breached@example.com', verdict: 'breached', riskScore: 70, details: { source: 'OfflineDemoIntel' } });
+    const createRes = await request(app)
+      .post('/api/v1/tickets')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ scanId: scan._id.toString(), category: 'credential-exposure', title: 'Escalated breach', description: 'Offline demo breach detected' });
+    expect(createRes.status).toBe(201);
+    expect(createRes.body.ticket.status).toBe('open');
+
+    const investigateRes = await request(app)
+      .patch(`/api/v1/tickets/${createRes.body.ticket._id}`)
+      .set('Authorization', `Bearer ${analystToken}`)
+      .send({ status: 'investigating', analystNotes: 'Reviewing exposure' });
+    expect(investigateRes.status).toBe(200);
+    expect(investigateRes.body.ticket.status).toBe('investigating');
+
+    const resolveRes = await request(app)
+      .patch(`/api/v1/tickets/${createRes.body.ticket._id}`)
+      .set('Authorization', `Bearer ${analystToken}`)
+      .send({ status: 'resolved', analystNotes: 'User notified and password reset' });
+    expect(resolveRes.status).toBe(200);
+    expect(resolveRes.body.ticket.status).toBe('resolved');
   });
 });

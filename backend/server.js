@@ -71,9 +71,10 @@ const healthPayload = () => ({
   status: 'ok',
   service: 'SafeClick API',
   version: '2.0.0',
+  environment: process.env.NODE_ENV || 'development',
   uptime: process.uptime(),
-  db: getDbStatus(),
   timestamp: new Date().toISOString(),
+  db: getDbStatus(),
 });
 
 app.get('/api/health', (req, res) => res.status(200).json(healthPayload()));
