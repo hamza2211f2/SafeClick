@@ -13,7 +13,8 @@
     "test": "cross-env NODE_ENV=test jest --runInBand --detectOpenHandles --forceExit",
     "test:watch": "cross-env NODE_ENV=test jest --watch",
     "demo": "node backend/scripts/seed.js && node backend/server.js",
-    "seed:prod": "node backend/scripts/seed.js"
+    "seed:prod": "node backend/scripts/seed.js",
+    "postinstall": "node backend/scripts/patch-mongodb-client-metadata.js"
   },
   "keywords": [
     "cybersecurity",
