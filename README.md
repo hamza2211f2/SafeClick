@@ -147,9 +147,15 @@ erDiagram
 | GET/PATCH/DELETE | `/api/v1/admin/users` | Super Admin | User management |
 | GET | `/api/v1/admin/audit-logs` | Super Admin | Audit log visibility |
 
+## Documentation
+
+- `docs/TECHNICAL_REPORT.md` — technical report / submission summary.
+- `docs/openapi.yaml` — OpenAPI 3.0 (Swagger) spec for core `/api/*` endpoints.
+- `docs/SRS_AND_WIREFRAMES.md` — SRS (functional/non-functional requirements, roles) and low-fidelity wireframes.
+
 ## Live Production URL
 
-- Production (Vercel): `https://safeclick-eta.vercel.app` *(replace with the final deployed Vercel URL)*
+- Production (Vercel): `https://safeclick-eta.vercel.app`
 - Health check: `https://safeclick-eta.vercel.app/api/health`
 
 ## Local Setup

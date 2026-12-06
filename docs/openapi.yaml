@@ -1,0 +1,768 @@
+openapi: 3.0.3
+info:
+  title: SafeClick API
+  version: 2.0.0
+  description: |
+    OpenAPI (Swagger) specification for SafeClick core endpoints.
+    SafeClick provides URL/QR/email threat scanning, watchlist monitoring, incident tickets,
+    notifications, and role-based administration.
+    
+    **Roles:** `user`, `analyst`, `super_admin`.
+servers:
+  - url: https://safeclick-eta.vercel.app
+    description: Production (Vercel)
+  - url: http://localhost:5000
+    description: Local development
+
+tags:
+  - name: Health
+  - name: Auth
+  - name: Scans
+  - name: Tickets
+  - name: Watchlist
+  - name: Indicators
+  - name: Notifications
+  - name: Admin
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+      required: [message]
+    HealthResponse:
+      type: object
+      properties:
+        status: { type: string, example: ok }
+        service: { type: string, example: SafeClick API }
+        version: { type: string, example: 2.0.0 }
+        environment: { type: string, example: production }
+        uptime: { type: number, example: 123.45 }
+        timestamp: { type: string, format: date-time }
+        db:
+          type: object
+          properties:
+            status: { type: string, example: connected }
+            name: { type: string, example: safeclick }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [user, analyst, super_admin] }
+        isActive: { type: boolean }
+        lastLogin: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AuthResponse:
+      type: object
+      properties:
+        accessToken: { type: string, description: JWT access token (also returned as token for compatibility) }
+        token: { type: string, description: Legacy/compat token field }
+        user: { $ref: '#/components/schemas/User' }
+    ScanRecord:
+      type: object
+      properties:
+        _id: { type: string }
+        user: { nullable: true, oneOf: [{ type: string }, { $ref: '#/components/schemas/User' }] }
+        type: { type: string, enum: [url, qr, email] }
+        target: { type: string }
+        verdict: { type: string, enum: [safe, suspicious, malicious, breached, unknown] }
+        riskScore: { type: number, minimum: 0, maximum: 100 }
+        details: { type: object, additionalProperties: true }
+        matchedIndicators:
+          type: array
+          items: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PaginatedScans:
+      type: object
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/ScanRecord' }
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    Pagination:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        pages: { type: integer }
+        limit: { type: integer }
+    Ticket:
+      type: object
+      properties:
+        _id: { type: string }
+        scan: { type: string }
+        reportedBy: { oneOf: [{ type: string }, { $ref: '#/components/schemas/User' }] }
+        assignedAnalyst: { nullable: true, oneOf: [{ type: string }, { $ref: '#/components/schemas/User' }] }
+        category: { type: string }
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [open, investigating, resolved, rejected] }
+        analystNotes: { type: string }
+        watchers:
+          type: array
+          items: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    WatchlistItem:
+      type: object
+      properties:
+        _id: { type: string }
+        user: { type: string }
+        targetType: { type: string, enum: [url, email] }
+        targetValue: { type: string }
+        intervalMinutes: { type: integer, minimum: 5, maximum: 10080 }
+        lastCheckedAt: { type: string, format: date-time, nullable: true }
+        lastStatus: { type: string }
+        lastVerdict: { type: string }
+        isActive: { type: boolean }
+    ThreatIndicator:
+      type: object
+      properties:
+        _id: { type: string }
+        pattern: { type: string }
+        indicatorType: { type: string, enum: [domain, keyword, tld, ip] }
+        severity: { type: string, enum: [low, medium, high, critical] }
+        description: { type: string }
+        isActive: { type: boolean }
+        createdBy: { type: string }
+    Notification:
+      type: object
+      properties:
+        _id: { type: string }
+        user: { type: string }
+        title: { type: string }
+        message: { type: string }
+        type: { type: string, enum: [info, warning, alert, success] }
+        isRead: { type: boolean }
+        metadata: { type: object, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Public health check
+      responses:
+        '200':
+          description: Service health
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+  /api/v1/health:
+    get:
+      tags: [Health]
+      summary: Public health check (v1 alias)
+      responses:
+        '200':
+          description: Service health
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, example: SafeClick User }
+                email: { type: string, format: email, example: user@example.com }
+                password: { type: string, format: password, example: User@1234 }
+      responses:
+        '201':
+          description: Registered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400': { description: Validation error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login and receive access token + refresh cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '401': { description: Invalid credentials, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate refresh token and issue new access token (cookie-based)
+      responses:
+        '200':
+          description: New access token issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+                  token: { type: string }
+        '401': { description: Missing/invalid refresh token }
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout current session (revokes refresh token, clears cookie)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Logged out }
+  /api/v1/auth/logout-all:
+    post:
+      tags: [Auth]
+      summary: Logout alias (revokes refresh token)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Logged out }
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current authenticated user profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+        '401': { description: Unauthorized }
+  /api/v1/auth/profile:
+    put:
+      tags: [Auth]
+      summary: Update current user profile
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+      responses:
+        '200': { description: Profile updated }
+  /api/v1/auth/password:
+    put:
+      tags: [Auth]
+      summary: Update current user password
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, format: password }
+                newPassword: { type: string, format: password }
+      responses:
+        '200': { description: Password updated }
+
+  /api/v1/scans/url:
+    post:
+      tags: [Scans]
+      summary: Scan a URL (SSRF-safe analyzer; optional auth stores scan)
+      security: [{ bearerAuth: [] }, {}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, example: "https://example.com" }
+      responses:
+        '200': { description: Scan result, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '400': { description: Invalid URL }
+  /api/v1/scans/qr:
+    post:
+      tags: [Scans]
+      summary: Decode QR image and analyze URL payload (optional auth stores scan)
+      security: [{ bearerAuth: [] }, {}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [qrImage]
+              properties:
+                qrImage:
+                  type: string
+                  format: binary
+                  description: PNG/JPG QR image (max 5MB)
+      responses:
+        '200': { description: QR scan result }
+        '400': { description: Missing/invalid file }
+  /api/v1/scans/email:
+    post:
+      tags: [Scans]
+      summary: Check email breach exposure (HIBP/XposedOrNot/LeakCheck with offline demo fallback)
+      security: [{ bearerAuth: [] }, {}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '200': { description: Breach check result }
+        '400': { description: Invalid email }
+  /api/v1/scans/bulk:
+    post:
+      tags: [Scans]
+      summary: Bulk URL scan (JSON urls array or CSV upload)
+      security: [{ bearerAuth: [] }, {}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                urls:
+                  type: array
+                  maxItems: 50
+                  items: { type: string }
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: CSV file containing URLs
+      responses:
+        '200':
+          description: Bulk scan results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+  /api/v1/scans:
+    get:
+      tags: [Scans]
+      summary: List scans (paginated/filterable; own scans by default)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        - in: query
+          name: type
+          schema: { type: string, enum: [url, qr, email] }
+        - in: query
+          name: verdict
+          schema: { type: string, enum: [safe, suspicious, malicious, breached, unknown] }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: scope
+          schema: { type: string, enum: [all], description: "Privileged roles (analyst/super_admin) may use scope=all" }
+      responses:
+        '200':
+          description: Paginated scans
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginatedScans' }
+        '401': { description: Unauthorized }
+  /api/v1/scans/{id}:
+    get:
+      tags: [Scans]
+      summary: Get scan by ID (owner or analyst/super_admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Scan detail }
+        '403': { description: Forbidden }
+        '404': { description: Not found }
+    delete:
+      tags: [Scans]
+      summary: Delete scan (owner or super_admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Deleted }
+        '403': { description: Forbidden }
+
+  /api/v1/tickets:
+    post:
+      tags: [Tickets]
+      summary: Create an incident ticket
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scan, category, title]
+              properties:
+                scan: { type: string, description: ScanRecord ID }
+                category: { type: string, example: phishing }
+                title: { type: string }
+                description: { type: string }
+      responses:
+        '201': { description: Ticket created }
+    get:
+      tags: [Tickets]
+      summary: List tickets (own by default; privileged users may request scope=all)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: status
+          schema: { type: string, enum: [open, investigating, resolved, rejected] }
+        - in: query
+          name: scope
+          schema: { type: string, enum: [all] }
+      responses:
+        '200': { description: Paginated tickets }
+  /api/v1/tickets/{id}:
+    get:
+      tags: [Tickets]
+      summary: Get ticket by ID
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Ticket detail }
+    patch:
+      tags: [Tickets]
+      summary: Update ticket (owner/analyst/super_admin; role-based field rules apply)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [open, investigating, resolved, rejected] }
+                assignedAnalyst: { type: string, nullable: true }
+                analystNotes: { type: string }
+                category: { type: string }
+                title: { type: string }
+                description: { type: string }
+      responses:
+        '200': { description: Ticket updated }
+
+  /api/v1/watchlist:
+    get:
+      tags: [Watchlist]
+      summary: List current user's watchlist items
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Watchlist items }
+    post:
+      tags: [Watchlist]
+      summary: Create watchlist monitor item
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetType, targetValue]
+              properties:
+                targetType: { type: string, enum: [url, email] }
+                targetValue: { type: string }
+                intervalMinutes: { type: integer, minimum: 5, maximum: 10080, default: 60 }
+      responses:
+        '201': { description: Watchlist item created }
+  /api/v1/watchlist/{id}:
+    patch:
+      tags: [Watchlist]
+      summary: Update watchlist monitor item
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                targetValue: { type: string }
+                intervalMinutes: { type: integer }
+                isActive: { type: boolean }
+      responses:
+        '200': { description: Watchlist item updated }
+    delete:
+      tags: [Watchlist]
+      summary: Delete watchlist monitor item
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Watchlist item deleted }
+
+  /api/v1/indicators:
+    get:
+      tags: [Indicators]
+      summary: List threat indicators (analyst/super_admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Indicators list }
+        '403': { description: Forbidden }
+    post:
+      tags: [Indicators]
+      summary: Create threat indicator (analyst/super_admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pattern, indicatorType]
+              properties:
+                pattern: { type: string }
+                indicatorType: { type: string, enum: [domain, keyword, tld, ip] }
+                severity: { type: string, enum: [low, medium, high, critical] }
+                description: { type: string }
+                isActive: { type: boolean }
+      responses:
+        '201': { description: Indicator created }
+  /api/v1/indicators/{id}:
+    patch:
+      tags: [Indicators]
+      summary: Update threat indicator (analyst/super_admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200': { description: Indicator updated }
+    delete:
+      tags: [Indicators]
+      summary: Delete threat indicator (super_admin only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Indicator deleted }
+        '403': { description: Forbidden }
+
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      summary: List notifications for current user
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+      responses:
+        '200': { description: Notifications list }
+  /api/v1/notifications/read-all:
+    patch:
+      tags: [Notifications]
+      summary: Mark all notifications as read
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Updated }
+  /api/v1/notifications/{id}/read:
+    patch:
+      tags: [Notifications]
+      summary: Mark one notification as read
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Updated }
+
+  /api/v1/admin/stats:
+    get:
+      tags: [Admin]
+      summary: System analytics (super_admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Aggregate stats }
+        '403': { description: Forbidden }
+  /api/v1/admin/users:
+    get:
+      tags: [Admin]
+      summary: List users (super_admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+        - in: query
+          name: role
+          schema: { type: string, enum: [user, analyst, super_admin] }
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        '200': { description: Paginated users }
+  /api/v1/admin/users/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update user role/active state (super_admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role: { type: string, enum: [user, analyst, super_admin] }
+                isActive: { type: boolean }
+      responses:
+        '200': { description: User updated }
+    delete:
+      tags: [Admin]
+      summary: Delete user (super_admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: User deleted }
+  /api/v1/admin/audit-logs:
+    get:
+      tags: [Admin]
+      summary: List audit logs (super_admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+        - in: query
+          name: action
+          schema: { type: string }
+        - in: query
+          name: actor
+          schema: { type: string }
+      responses:
+        '200': { description: Paginated audit logs }
+  /api/v1/admin/scans:
+    get:
+      tags: [Admin]
+      summary: List all scans for admin/analyst operations view
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 15 }
+        - in: query
+          name: type
+          schema: { type: string, enum: [url, qr, email] }
+        - in: query
+          name: verdict
+          schema: { type: string }
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        '200': { description: Paginated scans }

@@ -3,7 +3,7 @@
 ## 1. Project Overview
 SafeClick is a full-stack cybersecurity platform for URL threat scanning, QR payload inspection, email breach checking, watchlist monitoring, incident ticketing, and role-based administration. It is built as a production-style MERN-adjacent web application (React + Express + MongoDB) with real-time Socket.io alerts.
 
-**Live production URL:** `https://safeclick-eta.vercel.app` (replace with final Vercel URL)  
+**Live production URL:** `https://safeclick-eta.vercel.app`  
 **Health endpoint:** `/api/health` (public, no auth)
 
 ## 2. System Architecture

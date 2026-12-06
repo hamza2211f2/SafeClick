@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight, ShieldCheck, MagnifyingGlass, QrCode, EnvelopeSimple, Warning, LockKey, Globe, Lightning, Eye } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import RiskGauge from '../components/RiskGauge';

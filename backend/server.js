@@ -85,8 +85,6 @@ app.use('/api/v1', v1Routes);
 // Serve built React client in production / single-service hosting
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
 app.use(express.static(clientDist));
-// Legacy frontend fallback
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 app.get(/^(?!\/api).*/, (req, res, next) => {
   const indexFile = path.join(clientDist, 'index.html');

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ShieldCheck, MagnifyingGlass, QrCode, EnvelopeSimple, ArrowRight, CheckCircle, Warning, ChartLineUp, LockKey, Globe, Lightning } from '@phosphor-icons/react';
 
 function useReveal() {
