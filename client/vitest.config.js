@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitest/config';
-import path from 'path';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   esbuild: {
@@ -7,7 +10,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@phosphor-icons/react': path.resolve(import.meta.dirname, './src/test/__mocks__/phosphor.js'),
+      '@phosphor-icons/react': path.resolve(__dirname, './src/test/__mocks__/phosphor.js'),
     },
   },
   test: {

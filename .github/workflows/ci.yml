@@ -19,7 +19,9 @@ jobs:
         run: npm ci
       - name: Install client dependencies
         run: npm --prefix client ci
-      - name: Run tests
+      - name: Run backend tests
         run: npm test
+      - name: Run frontend tests
+        run: npm --prefix client test
       - name: Build client
         run: npm run build
